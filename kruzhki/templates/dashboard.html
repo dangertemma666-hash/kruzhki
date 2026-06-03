@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="page-title">Личный кабинет</h1>
+
+  <div class="dashboard-layout">
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2>Мои дети</h2>
+        <a href="{{ url_for('add_child') }}" class="btn-primary btn-sm">+ Добавить</a>
+      </div>
+      {% if children %}
+        <div class="children-list">
+          {% for child in children %}
+          <div class="child-card">
+            <div class="child-info">
+              <strong>{{ child.name }}</strong>
+              <span class="child-age">{{ child.age }} лет</span>
+            </div>
+            <form method="post" action="{{ url_for('delete_child', child_id=child.id) }}"
+                  onsubmit="return confirm('Удалить {{ child.name }} из профиля?')">
+              <button type="submit" class="btn-danger-sm">Удалить</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-hint">Добавьте ребёнка, чтобы записываться на кружки</p>
+      {% endif %}
+    </div>
+
+    <div class="dashboard-section">
+      <h2>Активные записи</h2>
+      {% if enrollments %}
+        <div class="enrollments-list">
+          {% for item in enrollments %}
+          <div class="enrollment-card">
+            <div class="enrollment-info">
+              <h3>{{ item.circle.name }}</h3>
+              <p>Ребёнок: <strong>{{ item.child.name }}</strong></p>
+              {% if item.circle.schedules %}
+              <p class="sched-small">
+                {% for s in item.circle.schedules %}{{ s.day_of_week }} {{ s.time_start }}{% if not loop.last %}, {% endif %}{% endfor %}
+              </p>
+              {% endif %}
+              <p class="enrolled-date">Записан: {{ item.enrollment.enrolled_at.strftime('%d.%m.%Y') }}</p>
+            </div>
+            <div class="enrollment-actions">
+              <a href="{{ url_for('circle_detail', circle_id=item.circle.id) }}" class="btn-outline btn-sm">Подробнее</a>
+              <form method="post" action="{{ url_for('cancel_enrollment', enrollment_id=item.enrollment.id) }}"
+                    onsubmit="return confirm('Отменить запись в кружок «{{ item.circle.name }}»?')">
+                <button type="submit" class="btn-danger-sm">Отменить</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>Нет активных записей</p>
+          <a href="{{ url_for('catalog') }}" class="btn-primary">Выбрать кружок</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="profile-info">
+    <h2>Мой профиль</h2>
+    <p><strong>ФИО:</strong> {{ current_user.fio }}</p>
+    <p><strong>Email:</strong> {{ current_user.email }}</p>
+    <p><strong>Телефон:</strong> {{ current_user.phone }}</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Каталог кружков{% endblock %}
+{% block content %}
+
+<div class="container">
+  <h1 class="page-title">Каталог кружков</h1>
+
+  <form class="filter-bar" method="get">
+    <input type="text" name="search" placeholder="Поиск по названию..." value="{{ search }}" class="search-input">
+    <select name="category" class="select-input">
+      <option value="">Все категории</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary">Найти</button>
+    {% if search or selected_category %}
+      <a href="{{ url_for('catalog') }}" class="btn-outline">Сбросить</a>
+    {% endif %}
+  </form>
+
+  {% if circles %}
+  <div class="circles-grid">
+    {% for circle in circles %}
+    <div class="circle-card">
+      <div class="circle-card-header">
+        <span class="badge">{{ circle.category or 'Другое' }}</span>
+        <span class="slots {% if circle.is_full %}slots-full{% elif circle.free_slots <= 3 %}slots-low{% endif %}">
+          {% if circle.is_full %}Мест нет{% else %}{{ circle.free_slots }} из {{ circle.max_slots }}{% endif %}
+        </span>
+      </div>
+      <h3>{{ circle.name }}</h3>
+      <p class="circle-desc">{{ (circle.description or '')[:120] }}{% if circle.description and circle.description|length > 120 %}...{% endif %}</p>
+      <div class="circle-meta">
+        <span>👶 {{ circle.age_min }}–{{ circle.age_max }} лет</span>
+      </div>
+      {% if circle.schedules %}
+      <div class="schedule-mini">
+        {% for s in circle.schedules %}
+          <span class="sched-tag">{{ s.day_of_week }} {{ s.time_start }}–{{ s.time_end }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <a href="{{ url_for('circle_detail', circle_id=circle.id) }}" class="btn-card">Подробнее →</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Кружки не найдены. <a href="{{ url_for('catalog') }}">Сбросить фильтры</a></p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

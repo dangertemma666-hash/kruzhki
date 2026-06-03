@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Добавить ребёнка{% endblock %}
+{% block content %}
+<div class="auth-container">
+  <h1>Добавить ребёнка</h1>
+  <form method="post" class="auth-form">
+    <div class="form-group">
+      <label>Имя ребёнка *</label>
+      <input type="text" name="name" required placeholder="Айдана">
+    </div>
+    <div class="form-group">
+      <label>Возраст *</label>
+      <input type="number" name="age" required min="1" max="18" placeholder="10">
+    </div>
+    <button type="submit" class="btn-primary btn-full">Добавить</button>
+  </form>
+  <p class="auth-link"><a href="{{ url_for('dashboard') }}">← Назад в кабинет</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}КружкиОнлайн — Запись на кружки онлайн{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Запись на кружки и секции</h1>
+    <p>Найдите идеальный кружок для вашего ребёнка. Просматривайте расписание, проверяйте свободные места и записывайтесь онлайн — без очередей и звонков.</p>
+    <div class="hero-buttons">
+      <a href="{{ url_for('catalog') }}" class="btn-primary btn-lg">Посмотреть кружки</a>
+      {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('register') }}" class="btn-outline btn-lg">Зарегистрироваться</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Как это работает</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">1</div>
+        <h3>Выберите кружок</h3>
+        <p>Просматривайте каталог, фильтруйте по категориям, читайте описания и расписание</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">2</div>
+        <h3>Зарегистрируйтесь</h3>
+        <p>Создайте аккаунт и добавьте данные своего ребёнка в личном кабинете</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">3</div>
+        <h3>Запишитесь</h3>
+        <p>Нажмите кнопку «Записаться», и место будет закреплено за вашим ребёнком</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-light">
+  <div class="container">
+    <h2 class="section-title">Популярные кружки</h2>
+    <div class="circles-grid">
+      {% for circle in circles[:6] %}
+      <div class="circle-card">
+        <div class="circle-card-header">
+          <span class="badge">{{ circle.category or 'Другое' }}</span>
+          <span class="slots {% if circle.is_full %}slots-full{% elif circle.free_slots <= 3 %}slots-low{% endif %}">
+            {% if circle.is_full %}Мест нет{% else %}{{ circle.free_slots }} мест{% endif %}
+          </span>
+        </div>
+        <h3>{{ circle.name }}</h3>
+        <p class="circle-desc">{{ (circle.description or '')[:100] }}{% if circle.description and circle.description|length > 100 %}...{% endif %}</p>
+        <div class="circle-meta">
+          <span>👶 {{ circle.age_min }}–{{ circle.age_max }} лет</span>
+        </div>
+        {% if circle.schedules %}
+        <div class="schedule-mini">
+          {% for s in circle.schedules[:2] %}
+            <span class="sched-tag">{{ s.day_of_week[:2] }} {{ s.time_start }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <a href="{{ url_for('circle_detail', circle_id=circle.id) }}" class="btn-card">Подробнее →</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% if circles|length > 6 %}
+    <div class="text-center mt-2">
+      <a href="{{ url_for('catalog') }}" class="btn-outline">Все кружки ({{ circles|length }})</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

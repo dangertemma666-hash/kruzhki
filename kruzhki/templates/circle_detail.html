@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}{{ circle.name }}{% endblock %}
+{% block content %}
+
+<div class="container">
+  <a href="{{ url_for('catalog') }}" class="back-link">← Назад к каталогу</a>
+
+  <div class="detail-layout">
+    <div class="detail-main">
+      <div class="detail-header">
+        <span class="badge badge-lg">{{ circle.category or 'Другое' }}</span>
+        <h1>{{ circle.name }}</h1>
+        <p class="detail-meta">Возраст: {{ circle.age_min }}–{{ circle.age_max }} лет</p>
+      </div>
+
+      {% if circle.description %}
+      <div class="detail-section">
+        <h2>О кружке</h2>
+        <p>{{ circle.description }}</p>
+      </div>
+      {% endif %}
+
+      {% if circle.schedules %}
+      <div class="detail-section">
+        <h2>Расписание занятий</h2>
+        <div class="schedule-table">
+          {% for s in circle.schedules %}
+          <div class="schedule-row">
+            <span class="schedule-day">{{ s.day_of_week }}</span>
+            <span class="schedule-time">{{ s.time_start }} – {{ s.time_end }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="enroll-card">
+        <div class="slots-display {% if circle.is_full %}full{% elif circle.free_slots <= 3 %}low{% endif %}">
+          {% if circle.is_full %}
+            <span class="slots-num">0</span>
+            <span class="slots-label">Мест нет</span>
+          {% else %}
+            <span class="slots-num">{{ circle.free_slots }}</span>
+            <span class="slots-label">свободных мест из {{ circle.max_slots }}</span>
+          {% endif %}
+        </div>
+
+        {% if current_user.is_authenticated %}
+          {% if user_children %}
+            {% if not circle.is_full %}
+              <h3>Записать ребёнка</h3>
+              {% for child in user_children %}
+                {% if child.id in enrolled_child_ids %}
+                  <div class="enrolled-info">
+                    ✅ {{ child.name }} уже записан(а)
+                  </div>
+                {% else %}
+                  <form method="post" action="{{ url_for('enroll') }}">
+                    <input type="hidden" name="child_id" value="{{ child.id }}">
+                    <input type="hidden" name="circle_id" value="{{ circle.id }}">
+                    <button type="submit" class="btn-primary btn-full">
+                      Записать {{ child.name }} ({{ child.age }} лет)
+                    </button>
+                  </form>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <p class="text-error">К сожалению, все места заняты</p>
+            {% endif %}
+          {% else %}
+            <p>Сначала <a href="{{ url_for('add_child') }}">добавьте ребёнка</a> в личном кабинете</p>
+          {% endif %}
+        {% else %}
+          <p>Для записи необходимо <a href="{{ url_for('login') }}">войти в систему</a></p>
+          <a href="{{ url_for('register') }}" class="btn-primary btn-full">Зарегистрироваться</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
